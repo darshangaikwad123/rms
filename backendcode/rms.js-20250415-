@@ -1,0 +1,84 @@
+const express = require('express');
+const app = express();
+const http = require('http');
+const path = require('path');
+
+const config = require("./bin/config");
+const env = config.ENV;
+const globals = require("./bin/globals");
+const services = require(`./environments/${env}.env`);
+
+const { MysqlDatabase } = require("./utils/mysql")
+const modules = require("./modules/routes");
+
+const ret_values = require("./modules/controller/ret_values");
+const controller = require("./modules/controller");
+
+// Middleware to allow cross-origin requests
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET,PUT,POST,DELETE,OPTIONS');
+  res.header(
+    'Access-Control-Allow-Headers',
+    'Origin, X-Requested-With, Content-Type, Accept, x-access-token, Authorization',
+  );
+  res.header(
+    'Access-Control-Expose-Headers',
+    'Content-Disposition, x-access-token',
+  );
+  if (req.method === 'OPTIONS') {
+    res.sendStatus(200);
+  } else {
+    next();
+  }
+});
+
+// Body parsers for JSON and URL encoded data
+app.use(express.json({ limit: '10MB' }));
+app.use(express.urlencoded({ extended: true }));
+
+// Serve static files from the React app
+app.use(express.static(path.join(__dirname, '../strategy-rmshft/build')));
+
+// Define the root endpoint
+app.get('/', (req, res) => {
+  res.end(`Welcome to ${config.APP_NAME}`);
+});
+
+// Handle all other routes and serve the React index.html for frontend
+app.get('*', (req, res) => {
+  res.sendFile(path.join(__dirname, '../strategy-rmshft/build', 'index.html'));
+});
+
+// Use the modules for specific routes
+app.use("/rms", modules);
+
+// Start the server
+async function startServer() {
+  try {
+    app.set('port', config.PORT);
+    app.set('hostname', config.HOST);
+    const server = http.createServer(app);
+    server.listen(app.get('port'), app.get('hostname'));
+
+    // Start MySQL Database connection
+    await MysqlDatabase(services('mysqlDatabases'));
+    globals.ret_values = new ret_values();
+
+    // Additional setup or controller logic can go here
+  } catch (error) {
+    console.log('FATAL: server failed to start');
+    console.log(error);
+  }
+}
+
+// Handle uncaught exceptions
+process.on('uncaughtException', function (err) {
+  console.log("uncaughtException", err);
+});
+
+// Start the server
+const rms = startServer();
+
+module.exports = rms;
+

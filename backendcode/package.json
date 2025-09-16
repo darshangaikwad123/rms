@@ -1,0 +1,23 @@
+{
+  "name": "hf_rms",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "jayanth",
+  "license": "ISC",
+  "dependencies": {
+    "archiver": "^5.3.1",
+    "async": "^3.2.4",
+    "express": "^4.18.2",
+    "jsonwebtoken": "^9.0.0",
+    "mariadb": "^3.2.0",
+    "multer": "^1.4.5-lts.1",
+    "mysql": "^2.18.1",
+    "node-ssh": "^13.2.0",
+    "ssh-exec": "^2.0.0",
+    "ssh2": "^1.14.0"
+  }
+}
